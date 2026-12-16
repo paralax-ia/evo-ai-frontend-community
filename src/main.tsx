@@ -8,6 +8,10 @@ import './i18n/config'; // Importar configuração do i18n
 import App from './App.tsx';
 import { initTheme } from './utils/themeUtils';
 import { initGA4 } from './utils/ga4Utils';
+import { registerPipelineConversationPlugin } from './plugins/pipelineConversationPlugin';
+
+// Registra plugins internos antes do React montar
+registerPipelineConversationPlugin();
 
 // Inicialização do tema antes do React montar
 initTheme();
