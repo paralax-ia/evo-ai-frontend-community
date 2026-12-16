@@ -32,7 +32,6 @@ import {
   Trash2,
   ChevronsUpDown,
   Check,
-  X,
   FileText,
   Briefcase,
   Boxes,
