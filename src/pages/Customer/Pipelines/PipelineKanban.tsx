@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { getContactColor } from '@/utils/avatar';
 import { pipelineDeleteErrorKey } from '@/utils/pipelineDeleteError';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { PluginSlot } from '@/plugin-host';
 import { toast } from 'sonner';
 import { useLanguage } from '@/hooks/useLanguage';
 import {
@@ -1413,6 +1414,16 @@ export default function PipelineKanban() {
                               />
                             </div>
                           )}
+
+                          <PluginSlot
+                            id="pipeline.card.body"
+                            componentProps={{
+                              item,
+                              pipeline,
+                              stage,
+                              onOpenConversation: (uuid: string) => navigate(`/conversations/${uuid}`),
+                            }}
+                          />
 
                           {/* Services value */}
                           {item.services_info?.has_services && item.services_info.total_value > 0 && (

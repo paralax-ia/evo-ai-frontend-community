@@ -10,7 +10,9 @@ export type SlotId =
   | 'settings.sections'
   | 'dashboard.widgets'
   | 'notifications.banner'
-  | 'setup.steps';
+  | 'setup.steps'
+  | 'pipeline.card.body'
+  | 'pipeline.itemModal.headerActions';
 
 export type RouteNamespace = 'admin' | 'customer' | 'public';
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '@/hooks/useLanguage';
+import { PluginSlot } from '@/plugin-host';
 import { useAccountUsers } from '@/hooks/useAccountUsers';
 import {
   Dialog,
@@ -267,6 +268,13 @@ export default function EditItemModal({
             )}
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
+            <PluginSlot
+              id="pipeline.itemModal.headerActions"
+              componentProps={{
+                item,
+                onClose: () => onOpenChange(false),
+              }}
+            />
             {onSchedule && (
               <button
                 type="button"
