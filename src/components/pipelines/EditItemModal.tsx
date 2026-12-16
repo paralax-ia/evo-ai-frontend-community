@@ -38,6 +38,8 @@ import {
   CheckSquare,
   Clock,
   Save,
+  CheckCircle2,
+  RotateCcw,
 } from 'lucide-react';
 import { PipelineItem, PipelineStage, Pipeline, PipelineTask, CreateTaskData, UpdateTaskData, PipelineServiceDefinition } from '@/types/analytics';
 import pipelineServiceDefinitionsService from '@/services/pipelines/pipelineServiceDefinitionsService';
@@ -69,6 +71,8 @@ interface EditItemModalProps {
   loading: boolean;
   /** Optional: opens the ScheduleActionModal for this item's contact (board wires it). */
   onSchedule?: (item: PipelineItem) => void;
+  onComplete?: (item: PipelineItem) => void;
+  onReopen?: (item: PipelineItem) => void;
 }
 
 type TabKey = 'details' | 'services' | 'attributes' | 'tasks';
@@ -82,6 +86,8 @@ export default function EditItemModal({
   onSubmit,
   loading,
   onSchedule,
+  onComplete,
+  onReopen,
 }: EditItemModalProps) {
   const { t } = useLanguage('pipelines');
   const { users } = useAccountUsers();
@@ -276,6 +282,32 @@ export default function EditItemModal({
                 onClose: () => onOpenChange(false),
               }}
             />
+            {!(item as PipelineItem & { completed_at?: string | null }).completed_at && onComplete && (
+              <button
+                type="button"
+                onClick={() => {
+                  onComplete(item);
+                  onOpenChange(false);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                {t('kanban.item.completeItem', 'Concluir')}
+              </button>
+            )}
+            {Boolean((item as PipelineItem & { completed_at?: string | null }).completed_at) && onReopen && (
+              <button
+                type="button"
+                onClick={() => {
+                  onReopen(item);
+                  onOpenChange(false);
+                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 transition-colors whitespace-nowrap"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                {t('kanban.item.reopenItem', 'Reabrir')}
+              </button>
+            )}
             {onSchedule && (
               <button
                 type="button"

@@ -42,6 +42,8 @@ import {
   MessageSquare,
   FileText,
   Link2,
+  CheckCircle2,
+  RotateCcw,
 } from 'lucide-react';
 
 import { pipelinesService } from '@/services/pipelines';
@@ -170,6 +172,7 @@ export default function PipelineKanban() {
   const [itemToRemove, setItemToRemove] = useState<PipelineItem | null>(null);
   const [isRemovingItem, setIsRemovingItem] = useState(false);
   const [showEditItemModal, setShowEditItemModal] = useState(false);
+  const [itemStatus, setItemStatus] = useState<'active' | 'completed'>('active');
   const [itemToEdit, setItemToEdit] = useState<PipelineItem | null>(null);
   const [isEditingItem, setIsEditingItem] = useState(false);
   const [showEditStageModal, setShowEditStageModal] = useState(false);
@@ -199,16 +202,33 @@ export default function PipelineKanban() {
     try {
       // Load pipeline with all data (stages, items, tasks_info, services_info)
       const pipelineData = await pipelinesService.getPipeline(pipelineId);
+      const baseStages = pipelineData.stages || [];
 
       setPipeline(pipelineData);
-      setStages(pipelineData.stages || []);
+
+      if (itemStatus === 'completed') {
+        const completedResponse = await pipelinesService.getPipelineItems(pipelineId, {
+          status: 'completed',
+          per_page: 200,
+        });
+        const completedItems = completedResponse.data || [];
+        const stagesWithCompleted = baseStages.map(stage => ({
+          ...stage,
+          items: completedItems.filter(
+            item => (item.stage_id || (item as PipelineItem & { pipeline_stage_id?: string }).pipeline_stage_id) === stage.id,
+          ),
+        }));
+        setStages(stagesWithCompleted);
+      } else {
+        setStages(baseStages);
+      }
     } catch (error) {
       console.error('Error loading pipeline data:', error);
       toast.error(t('kanban.messages.loadDataError'));
     } finally {
       setLoading(false);
     }
-  }, [pipelineId]);
+  }, [pipelineId, itemStatus]);
 
   // Load all pipelines for selector
   const loadAllPipelines = useCallback(async () => {
@@ -639,6 +659,32 @@ export default function PipelineKanban() {
     }
   };
 
+  const handleCompleteItem = async (item: PipelineItem) => {
+    if (!pipelineId) return;
+    try {
+      await pipelinesService.completePipelineItem(pipelineId, item.id, {
+        resolve_conversation: true,
+      });
+      toast.success(t('kanban.messages.itemCompleted', 'Card concluído e conversa resolvida com sucesso'));
+      await loadPipelineData();
+    } catch (error) {
+      console.error('Error completing pipeline item:', error);
+      toast.error(t('kanban.messages.completeItemError', 'Erro ao concluir card'));
+    }
+  };
+
+  const handleReopenItem = async (item: PipelineItem) => {
+    if (!pipelineId) return;
+    try {
+      await pipelinesService.reopenPipelineItem(pipelineId, item.id);
+      toast.success(t('kanban.messages.itemReopened', 'Card reaberto com sucesso'));
+      await loadPipelineData();
+    } catch (error) {
+      console.error('Error reopening pipeline item:', error);
+      toast.error(t('kanban.messages.reopenItemError', 'Erro ao reabrir card'));
+    }
+  };
+
   const handleRemoveItem = (item: PipelineItem) => {
     setItemToRemove(item);
     setShowRemoveItemModal(true);
@@ -958,6 +1004,23 @@ export default function PipelineKanban() {
                     </button>
                   )}
                 </div>
+
+                {/* Toggle Ver concluídos */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setItemStatus(s => (s === 'active' ? 'completed' : 'active'))}
+                  className={`h-9 gap-2 whitespace-nowrap ${
+                    itemStatus === 'completed'
+                      ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20'
+                      : ''
+                  }`}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  {itemStatus === 'completed'
+                    ? t('kanban.search.viewingCompleted', 'Vendo concluídos')
+                    : t('kanban.search.viewCompleted', 'Ver concluídos')}
+                </Button>
 
                 {/* Consolidated Filtros popover */}
                 <Popover open={filtersPopoverOpen} onOpenChange={setFiltersPopoverOpen}>
@@ -1317,6 +1380,29 @@ export default function PipelineKanban() {
                                 </DropdownMenuContent>
                               </DropdownMenu>
                             )}
+                            {itemStatus === 'active' ? (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-auto p-1 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700"
+                                title={t('kanban.item.completeItem', 'Concluir')}
+                                aria-label={t('kanban.item.completeItem', 'Concluir')}
+                                onClick={() => handleCompleteItem(item)}
+                              >
+                                <CheckCircle2 className="w-4 h-4" />
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-auto p-1 text-amber-600 hover:bg-amber-500/10 hover:text-amber-700"
+                                title={t('kanban.item.reopenItem', 'Reabrir')}
+                                aria-label={t('kanban.item.reopenItem', 'Reabrir')}
+                                onClick={() => handleReopenItem(item)}
+                              >
+                                <RotateCcw className="w-4 h-4" />
+                              </Button>
+                            )}
                             <DropdownMenu>
                               <DropdownMenuTrigger asChild>
                                 <Button variant="ghost" size="sm" className="h-auto p-1 text-muted-foreground hover:bg-muted">
@@ -1584,6 +1670,8 @@ export default function PipelineKanban() {
             setSelectedConversationForSchedule(it);
             setScheduleActionOpen(true);
           }}
+          onComplete={handleCompleteItem}
+          onReopen={handleReopenItem}
         />
       )}
 

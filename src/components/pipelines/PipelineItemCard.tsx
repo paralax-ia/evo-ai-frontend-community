@@ -1,6 +1,6 @@
 import { useLanguage } from '@/hooks/useLanguage';
 import { Button, Badge, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@evoapi/design-system';
-import { Edit, Trash2, MoreVertical, Phone, Mail, MessageSquare, User, Clock, AlertCircle, ListTodo, CheckCircle2, GripVertical, GitBranch } from 'lucide-react';
+import { Edit, Trash2, MoreVertical, Phone, Mail, MessageSquare, User, Clock, AlertCircle, ListTodo, CheckCircle2, GripVertical, GitBranch, RotateCcw } from 'lucide-react';
 import { PipelineItem, Pipeline, PipelineStage } from '@/types/analytics';
 import { getContactColor } from '@/utils/avatar';
 
@@ -11,6 +11,8 @@ interface PipelineItemCardProps {
   onView?: (item: PipelineItem) => void;
   onEdit?: (item: PipelineItem) => void;
   onRemove?: (item: PipelineItem) => void;
+  onComplete?: (item: PipelineItem) => void;
+  onReopen?: (item: PipelineItem) => void;
   showDragHandle?: boolean;
   showActions?: boolean;
 }
@@ -30,10 +32,13 @@ export default function PipelineItemCard({
   onView,
   onEdit,
   onRemove,
+  onComplete,
+  onReopen,
   showDragHandle = false,
   showActions = true,
 }: PipelineItemCardProps) {
   const { t } = useLanguage('pipelines');
+  const isCompleted = Boolean((item as PipelineItem & { completed_at?: string | null }).completed_at);
 
   return (
     <div
@@ -41,12 +46,36 @@ export default function PipelineItemCard({
       onClick={() => onView?.(item)}
     >
       {/* Card Options Menu */}
-      {showActions && (onEdit || onRemove) && (
+      {showActions && (onEdit || onRemove || onComplete || onReopen) && (
         <div
           className="absolute top-2 right-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
           onClick={e => e.stopPropagation()}
         >
           <div className="flex items-center space-x-1">
+            {!isCompleted && onComplete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-auto p-1 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700"
+                title={t('kanban.item.completeItem', 'Concluir')}
+                aria-label={t('kanban.item.completeItem', 'Concluir')}
+                onClick={() => onComplete(item)}
+              >
+                <CheckCircle2 className="w-4 h-4" />
+              </Button>
+            )}
+            {isCompleted && onReopen && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-auto p-1 text-amber-600 hover:bg-amber-500/10 hover:text-amber-700"
+                title={t('kanban.item.reopenItem', 'Reabrir')}
+                aria-label={t('kanban.item.reopenItem', 'Reabrir')}
+                onClick={() => onReopen(item)}
+              >
+                <RotateCcw className="w-4 h-4" />
+              </Button>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button

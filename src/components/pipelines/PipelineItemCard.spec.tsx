@@ -36,6 +36,7 @@ vi.mock('lucide-react', () => ({
   CheckCircle2: () => <span data-testid="icon-check" />,
   GripVertical: () => <span data-testid="icon-grip" />,
   GitBranch: () => <span data-testid="icon-branch" />,
+  RotateCcw: () => <span data-testid="icon-reopen" />,
 }));
 
 const baseItem = {
@@ -89,5 +90,28 @@ describe('PipelineItemCard', () => {
   it('renders contact name', () => {
     render(<PipelineItemCard item={baseItem} />);
     expect(screen.getByText('João Silva')).toBeTruthy();
+  });
+
+  it('Business Rule: renders quick complete button for active items and invokes onComplete', () => {
+    const onComplete = vi.fn();
+    render(
+      <PipelineItemCard item={baseItem} onComplete={onComplete} showActions />,
+    );
+
+    const completeBtn = screen.getByRole('button', { name: 'Concluir' });
+    fireEvent.click(completeBtn);
+    expect(onComplete).toHaveBeenCalledWith(baseItem);
+  });
+
+  it('Business Rule: renders reopen button for completed items and invokes onReopen', () => {
+    const onReopen = vi.fn();
+    const completedItem = { ...baseItem, completed_at: '2026-12-16T14:35:00Z' };
+    render(
+      <PipelineItemCard item={completedItem} onReopen={onReopen} showActions />,
+    );
+
+    const reopenBtn = screen.getByRole('button', { name: 'Reabrir' });
+    fireEvent.click(reopenBtn);
+    expect(onReopen).toHaveBeenCalledWith(completedItem);
   });
 });

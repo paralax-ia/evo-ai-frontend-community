@@ -156,7 +156,7 @@ class PipelinesService {
   // Get items in a pipeline
   async getPipelineItems(
     pipelineId: string,
-    params?: { page?: number; per_page?: number; stage_id?: string },
+    params?: { page?: number; per_page?: number; stage_id?: string; status?: 'active' | 'completed' | 'all' },
   ): Promise<ItemsResponse> {
     const response = await api.get(`/pipelines/${pipelineId}/pipeline_items`, {
       params,
@@ -237,6 +237,27 @@ class PipelinesService {
   ): Promise<{ success: boolean; message: string }> {
     const response = await api.delete(`/pipelines/${pipelineId}/pipeline_items/${itemId}`);
     return extractData<{ success: boolean; message: string }>(response);
+  }
+
+  // Complete item in pipeline (and optionally resolve linked conversation)
+  async completePipelineItem(
+    pipelineId: string,
+    itemId: string,
+    options?: { resolve_conversation?: boolean },
+  ): Promise<PipelineItem> {
+    const response = await api.post(`/pipelines/${pipelineId}/pipeline_items/${itemId}/complete`, {
+      resolve_conversation: options?.resolve_conversation ?? true,
+    });
+    return extractData<PipelineItem>(response);
+  }
+
+  // Reopen a completed item in pipeline
+  async reopenPipelineItem(
+    pipelineId: string,
+    itemId: string,
+  ): Promise<PipelineItem> {
+    const response = await api.post(`/pipelines/${pipelineId}/pipeline_items/${itemId}/reopen`);
+    return extractData<PipelineItem>(response);
   }
 
   // Get pipeline statistics
