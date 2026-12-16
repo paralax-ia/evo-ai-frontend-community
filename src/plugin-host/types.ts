@@ -12,7 +12,8 @@ export type SlotId =
   | 'notifications.banner'
   | 'setup.steps'
   | 'pipeline.card.body'
-  | 'pipeline.itemModal.headerActions';
+  | 'pipeline.itemModal.headerActions'
+  | 'pipeline.itemModal.detailsTop';
 
 export type RouteNamespace = 'admin' | 'customer' | 'public';
 

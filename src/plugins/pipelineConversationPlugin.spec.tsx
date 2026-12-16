@@ -141,4 +141,21 @@ describe('pipelineConversationPlugin', () => {
 
     expect(screen.queryByRole('button', { name: /abrir conversa/i })).toBeNull();
   });
+
+  it('renders conversation summary in pipeline.itemModal.detailsTop', () => {
+    const item = buildItem({
+      custom_fields: { conversation_summary: 'Lead interessado em automação de WhatsApp.' },
+    });
+
+    render(
+      <MemoryRouter>
+        <PluginHostProvider>
+          <PluginSlot id="pipeline.itemModal.detailsTop" componentProps={{ item }} />
+        </PluginHostProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Resumo da conversa')).toBeTruthy();
+    expect(screen.getByText('Lead interessado em automação de WhatsApp.')).toBeTruthy();
+  });
 });
