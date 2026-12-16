@@ -1206,7 +1206,7 @@ export default function PipelineKanban() {
                 const stageItems = filteredItemsByStage.get(stage.id) || [];
                 const stageSum = calculateStageTotal(stage.items);
                 return (
-                <div key={stage.id} className="flex-shrink-0" style={{ flex: '0 0 340px' }}>
+                <div key={stage.id} className="flex-shrink-0 w-[340px] max-w-[340px] min-w-0" style={{ flex: '0 0 340px' }}>
                   <div className="bg-background rounded-xl border border-border h-full flex flex-col overflow-hidden">
                     {/* Stage Header — clean: color only on the top border + dot */}
                     <div
@@ -1281,7 +1281,7 @@ export default function PipelineKanban() {
                         return (
                         <div
                           key={item.id}
-                          className="group relative bg-background rounded-xl p-3.5 border border-border hover:shadow-md hover:border-primary/30 transition-all duration-200 cursor-pointer select-none"
+                          className="group relative bg-background rounded-xl p-3.5 border border-border hover:shadow-md hover:border-primary/30 transition-all duration-200 cursor-pointer select-none min-w-0 overflow-hidden"
                           draggable
                           onDragStart={() => handleDragStart(item)}
                           onDragEnd={handleDragEnd}
@@ -1405,7 +1405,7 @@ export default function PipelineKanban() {
                                 </span>
                               </div>
                               <p
-                                className="text-[12.5px] text-muted-foreground line-clamp-2 leading-relaxed [&_p]:inline [&_br]:hidden"
+                                className="text-[12.5px] text-muted-foreground line-clamp-2 leading-relaxed break-words [overflow-wrap:anywhere] [&_p]:inline [&_br]:hidden"
                                 dangerouslySetInnerHTML={{
                                   __html:
                                     item.conversation.last_non_activity_message.processed_message_content ||

@@ -62,7 +62,7 @@ function PipelineCardConversationBody({ item, onOpenConversation }: PipelineCard
               Resumo da conversa
             </span>
           </div>
-          <p className="text-[12px] text-foreground/90 line-clamp-3 leading-relaxed">
+          <p className="text-[12px] text-foreground/90 line-clamp-3 leading-relaxed break-words [overflow-wrap:anywhere]">
             {summary}
           </p>
         </div>
