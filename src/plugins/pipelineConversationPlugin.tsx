@@ -105,11 +105,30 @@ function PipelineItemModalOpenConversationAction({
     <button
       type="button"
       onClick={handleClick}
-      className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary/10 text-[13px] font-semibold text-primary hover:bg-primary/20 transition-colors"
+      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-primary/10 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors whitespace-nowrap"
     >
       <MessageSquare className="w-3.5 h-3.5" />
       Abrir conversa
     </button>
+  );
+}
+
+function PipelineItemModalSummarySection({ item }: PipelineCardBodyProps) {
+  const summary = resolveConversationSummary(item);
+  if (!summary) return null;
+
+  return (
+    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+      <div className="flex items-center gap-1.5 mb-1.5">
+        <FileText className="w-4 h-4 text-primary shrink-0" />
+        <span className="text-xs font-bold uppercase tracking-wide text-primary">
+          Resumo da conversa
+        </span>
+      </div>
+      <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+        {summary}
+      </p>
+    </div>
   );
 }
 
@@ -129,6 +148,13 @@ export function registerPipelineConversationPlugin(): void {
           id: `${PIPELINE_CONVERSATION_PLUGIN_ID}:modal-open-conversation`,
           order: 10,
           component: PipelineItemModalOpenConversationAction,
+        },
+      ],
+      'pipeline.itemModal.detailsTop': [
+        {
+          id: `${PIPELINE_CONVERSATION_PLUGIN_ID}:modal-summary`,
+          order: 10,
+          component: PipelineItemModalSummarySection,
         },
       ],
     },
