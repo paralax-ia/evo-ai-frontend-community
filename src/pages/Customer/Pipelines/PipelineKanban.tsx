@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { getContactColor } from '@/utils/avatar';
 import { pipelineDeleteErrorKey } from '@/utils/pipelineDeleteError';
+import { sortPipelineItems, type PipelineSortDirection } from '@/utils/pipelineSort';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { PluginSlot } from '@/plugin-host';
 import { toast } from 'sonner';
@@ -479,15 +480,16 @@ export default function PipelineKanban() {
   // Consolidated "Filtros" popover (mockup) + which accordion section is expanded.
   const [filtersPopoverOpen, setFiltersPopoverOpen] = useState(false);
   const [filterSection, setFilterSection] = useState<string | null>('assignee');
+  const [sortDirection, setSortDirection] = useState<PipelineSortDirection>('default');
 
   // Memoize filtered items per stage to avoid recomputing 3× per stage per render
   const filteredItemsByStage = useMemo(() => {
     const map = new Map<string, PipelineItem[]>();
     for (const stage of stages) {
-      map.set(stage.id, filterItems(stage.items || []));
+      map.set(stage.id, sortPipelineItems(filterItems(stage.items || []), sortDirection));
     }
     return map;
-  }, [stages, filterItems]);
+  }, [stages, filterItems, sortDirection]);
 
   const totalFilteredCount = useMemo(
     () => Array.from(filteredItemsByStage.values()).reduce((t, items) => t + items.length, 0),
@@ -1021,6 +1023,15 @@ export default function PipelineKanban() {
                     ? t('kanban.search.viewingCompleted', 'Vendo concluídos')
                     : t('kanban.search.viewCompleted', 'Ver concluídos')}
                 </Button>
+
+                <PluginSlot
+                  id="pipeline.toolbar.actions"
+                  componentProps={{
+                    pipelineId,
+                    sortDirection,
+                    setSortDirection,
+                  }}
+                />
 
                 {/* Consolidated Filtros popover */}
                 <Popover open={filtersPopoverOpen} onOpenChange={setFiltersPopoverOpen}>

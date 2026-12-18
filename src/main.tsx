@@ -9,9 +9,11 @@ import App from './App.tsx';
 import { initTheme } from './utils/themeUtils';
 import { initGA4 } from './utils/ga4Utils';
 import { registerPipelineConversationPlugin } from './plugins/pipelineConversationPlugin';
+import { registerPipelineSortPlugin } from './plugins/pipelineSortPlugin';
 
 // Registra plugins internos antes do React montar
 registerPipelineConversationPlugin();
+registerPipelineSortPlugin();
 
 // Inicialização do tema antes do React montar
 initTheme();
