@@ -13,7 +13,8 @@ export type SlotId =
   | 'setup.steps'
   | 'pipeline.card.body'
   | 'pipeline.itemModal.headerActions'
-  | 'pipeline.itemModal.detailsTop';
+  | 'pipeline.itemModal.detailsTop'
+  | 'pipeline.toolbar.actions';
 
 export type RouteNamespace = 'admin' | 'customer' | 'public';
 
