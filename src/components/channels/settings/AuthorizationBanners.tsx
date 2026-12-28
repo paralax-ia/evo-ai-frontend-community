@@ -209,7 +209,8 @@ const AuthorizationSuccessBanner: React.FC<{
   lastConnected?: string;
   inbox: any;
   onReauthorize: (provider: string) => void;
-}> = ({ provider, lastConnected, inbox, onReauthorize }) => {
+  reauthorizationRequired?: boolean;
+}> = ({ provider, lastConnected, inbox, onReauthorize, reauthorizationRequired = false }) => {
   const { t } = useLanguage('channels');
   const config = useGlobalConfig();
   const [isReconnecting, setIsReconnecting] = useState(false);
@@ -444,13 +445,20 @@ const AuthorizationSuccessBanner: React.FC<{
         // CloudWhatsappForm.handleConnectionSuccess.
         const phoneNumberId = signupData.phone_number_id || backendPhoneNumberId || '';
 
+        const existingProviderConfig: Record<string, unknown> = inbox?.provider_config || {};
+        const updatedProviderConfig: Record<string, unknown> = {
+          ...existingProviderConfig,
+          api_key: access_token,
+          phone_number_id: phoneNumberId,
+          waba_id: signupData.waba_id,
+        };
+        if ('access_token' in existingProviderConfig) {
+          updatedProviderConfig.access_token = access_token;
+        }
+
         await InboxesService.update(inbox.id, {
           channel: {
-            provider_config: {
-              api_key: access_token,
-              phone_number_id: phoneNumberId,
-              waba_id: signupData.waba_id,
-            },
+            provider_config: updatedProviderConfig,
           },
         });
 
@@ -630,6 +638,58 @@ const AuthorizationSuccessBanner: React.FC<{
     ['facebook', 'instagram', 'gmail', 'google', 'microsoft', 'outlook'].includes(providerLower) ||
     isWhatsAppCloud;
 
+  if (reauthorizationRequired && isWhatsAppCloud) {
+    return (
+      <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/10">
+        <CardContent className="p-4">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5" />
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2">
+                <MessageSquare className="w-4 h-4 text-green-600 dark:text-green-400" />
+                <h3 className="font-semibold text-red-900 dark:text-red-200">
+                  {t('settings.authorizationBanners.whatsapp.title')}
+                </h3>
+              </div>
+              <p className="text-sm text-red-800 dark:text-red-300 mb-3">
+                {t('settings.authorizationBanners.whatsapp.description')}
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  onClick={() => {
+                    handleReconnect().catch(error => {
+                      console.error('Error in handleReconnect:', error);
+                    });
+                  }}
+                  loading={isReconnecting}
+                  size="sm"
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  {t('settings.authorizationBanners.whatsapp.button')}
+                </Button>
+                <Button
+                  onClick={() => {
+                    handleSyncWhatsappSubscription().catch(error => {
+                      console.error('Error in handleSyncWhatsappSubscription:', error);
+                    });
+                  }}
+                  loading={isSyncingSubscription}
+                  size="sm"
+                  variant="outline"
+                  className="border-red-300 text-red-700 hover:bg-red-100 dark:border-red-700 dark:text-red-300 dark:hover:bg-red-950/40"
+                >
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  {t('settings.authorizationBanners.success.syncSubscription')}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="border-primary/20 dark:border-primary/30 bg-primary/5 dark:bg-primary/10">
       <CardContent className="p-4">
@@ -775,6 +835,24 @@ const AuthorizationBanners: React.FC<AuthorizationBannersProps> = ({ inbox, onRe
         key="microsoft-reauth"
         inbox={inbox}
         onReauthorize={() => handleReauthorize('microsoft')}
+      />,
+    );
+  }
+
+  // WhatsApp Cloud reauthorization
+  if (
+    channelType === 'Channel::Whatsapp' &&
+    provider === 'whatsapp_cloud' &&
+    reauthorizationRequired
+  ) {
+    banners.push(
+      <AuthorizationSuccessBanner
+        key="whatsapp-reauth"
+        provider="WhatsApp"
+        lastConnected={inbox.last_connected_at}
+        inbox={inbox}
+        onReauthorize={handleReauthorize}
+        reauthorizationRequired
       />,
     );
   }

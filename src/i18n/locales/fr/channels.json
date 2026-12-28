@@ -283,6 +283,11 @@
         "loginCancelled": "Connexion annulée",
         "pageNotFound": "Page non trouvée",
         "emailRequired": "L'email est requis pour la reconnexion"
+      },
+      "whatsapp": {
+        "title": "Connexion WhatsApp expirée",
+        "description": "Votre jeton d’accès WhatsApp Cloud a expiré ou a été révoqué. Reconnectez votre compte ou mettez à jour la clé API dans l’onglet Configuration pour reprendre l’envoi et la réception de messages.",
+        "button": "Reconnecter WhatsApp"
       }
     },
     "breadcrumb": {

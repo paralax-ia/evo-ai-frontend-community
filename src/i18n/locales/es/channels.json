@@ -283,6 +283,11 @@
         "loginCancelled": "Inicio de sesión cancelado",
         "pageNotFound": "Página no encontrada",
         "emailRequired": "El correo electrónico es obligatorio para la reconexión"
+      },
+      "whatsapp": {
+        "title": "Conexión de WhatsApp expirada",
+        "description": "Tu token de acceso de WhatsApp Cloud ha expirado o fue revocado. Vuelve a conectar tu cuenta o actualiza la Clave API en la pestaña Configuración para reanudar el envío y la recepción de mensajes.",
+        "button": "Reconectar WhatsApp"
       }
     },
     "breadcrumb": {

@@ -283,6 +283,11 @@
         "loginCancelled": "Accesso annullato",
         "pageNotFound": "Pagina non trovata",
         "emailRequired": "L'email è obbligatoria per la riconnessione"
+      },
+      "whatsapp": {
+        "title": "Connessione WhatsApp scaduta",
+        "description": "Il tuo token di accesso WhatsApp Cloud è scaduto o è stato revocato. Riconnetti il tuo account o aggiorna la Chiave API nella scheda Configurazione per riprendere l’invio e la ricezione dei messaggi.",
+        "button": "Riconnetti WhatsApp"
       }
     },
     "breadcrumb": {
