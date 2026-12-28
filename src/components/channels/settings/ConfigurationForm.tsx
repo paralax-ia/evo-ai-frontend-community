@@ -128,6 +128,14 @@ const WhatsAppChannelConfig: React.FC<{
   const [markAsRead, setMarkAsRead] = useState(inbox.provider_config?.mark_as_read ?? true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
+  const [newApiKey, setNewApiKey] = useState<string>('');
+  const [isUpdatingApiKey, setIsUpdatingApiKey] = useState<boolean>(false);
+
+  const isHubManaged = Boolean(
+    inbox.provider_config &&
+      typeof inbox.provider_config.evolution_hub === 'object' &&
+      inbox.provider_config.evolution_hub !== null,
+  );
 
   useEffect(() => {
     setMarkAsRead(inbox.provider_config?.mark_as_read ?? true);
@@ -162,6 +170,36 @@ const WhatsAppChannelConfig: React.FC<{
     }
   };
 
+  const handleUpdateApiKey = async () => {
+    const trimmedKey = newApiKey.trim();
+    if (!trimmedKey) return;
+
+    setIsUpdatingApiKey(true);
+    try {
+      const existingConfig: Record<string, unknown> = inbox.provider_config || {};
+      const updatedProviderConfig: Record<string, unknown> = {
+        ...existingConfig,
+        api_key: trimmedKey,
+      };
+      if ('access_token' in existingConfig) {
+        updatedProviderConfig.access_token = trimmedKey;
+      }
+
+      await onUpdate({
+        channel: {
+          provider_config: updatedProviderConfig,
+        },
+      });
+      setNewApiKey('');
+      toast.success(t('settings.configuration.api.keys.success.updated'));
+    } catch (error) {
+      console.error('Erro ao atualizar API Key:', error);
+      toast.error(t('settings.configuration.api.keys.errors.updateError'));
+    } finally {
+      setIsUpdatingApiKey(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Current API Key */}
@@ -191,6 +229,48 @@ const WhatsAppChannelConfig: React.FC<{
                   </Button>
                   <Button variant="outline" size="sm" onClick={copyApiKey}>
                     <Copy className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Update API Key (direct WhatsApp Cloud only; Hub-managed channels use proxy tokens) */}
+      {!isHubManaged && (
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-start gap-4">
+              <Key className="w-5 h-5 text-primary mt-1" />
+              <div className="flex-1">
+                <h3 className="font-semibold text-slate-900 dark:text-slate-100">
+                  {t('settings.configuration.api.keys.updateTitle')}
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                  {t('settings.configuration.api.keys.updateDescription')}
+                </p>
+
+                <div className="flex items-center gap-2 mt-4">
+                  <Input
+                    type="password"
+                    autoComplete="off"
+                    value={newApiKey}
+                    onChange={event => setNewApiKey(event.target.value)}
+                    placeholder={t('settings.configuration.api.keys.placeholder')}
+                    className="flex-1 font-mono text-sm"
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      handleUpdateApiKey().catch(error => {
+                        console.error('Error in handleUpdateApiKey:', error);
+                      });
+                    }}
+                    loading={isUpdatingApiKey}
+                    disabled={isUpdatingApiKey || !newApiKey.trim()}
+                  >
+                    {t('settings.configuration.api.keys.update')}
                   </Button>
                 </div>
               </div>

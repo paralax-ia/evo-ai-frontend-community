@@ -285,6 +285,11 @@
         "loginCancelled": "Login cancelled",
         "pageNotFound": "Page not found",
         "emailRequired": "Email is required for reconnection"
+      },
+      "whatsapp": {
+        "title": "WhatsApp connection expired",
+        "description": "Your WhatsApp Cloud access token has expired or been revoked. Reconnect your account or update the API Key in the Configuration tab to resume sending and receiving messages.",
+        "button": "Reconnect WhatsApp"
       }
     },
     "breadcrumb": {
